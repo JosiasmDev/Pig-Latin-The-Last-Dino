@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pig Latin: The Last Dino</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff7ebb;
+            --secondary: #00f2fe;
+            --dark: #121220;
+            --darker: #090910;
+            --light: #ffffff;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --success: #4cd137;
+            --danger: #e84118;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: var(--light);
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            max-height: 850px;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(255, 126, 187, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Particles */
+        #particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 5s infinite ease-in-out alternate;
+        }
+
+        /* UI Elements */
+        .progress-bar {
+            position: absolute;
+            top: 0; left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+            z-index: 20;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(0.95);
+            z-index: 10;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 2.5rem 1.5rem;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            cursor: pointer;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka One', cursive;
+            margin-top: 0;
+            color: var(--light);
+            text-shadow: 0 2px 10px rgba(255, 126, 187, 0.6);
+            letter-spacing: 1px;
+        }
+
+        h1 { font-size: 2.8rem; line-height: 1.1; margin-bottom: 0.5rem; color: var(--primary); }
+        .subtitle { font-size: 1.2rem; color: var(--secondary); margin-bottom: 2rem; font-weight: 700; }
+
+        p { font-size: 1.15rem; line-height: 1.6; margin-bottom: 1.5rem; color: #dcdde1; }
+
+        .emoji-art {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary), #ff4081);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1.2rem 2rem;
+            font-size: 1.2rem;
+            font-family: 'Fredoka One', cursive;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 126, 187, 0.4);
+            transition: all 0.2s;
+            width: 100%;
+            margin: 0.5rem auto;
+            display: block;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(255, 126, 187, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            box-shadow: none;
+        }
+        
+        .btn-outline:active {
+            background: rgba(0, 242, 254, 0.1);
+            box-shadow: none;
+        }
+
+        .btn-option {
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--glass-border);
+            color: var(--light);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            width: 100%;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-option:active {
+            background: var(--glass);
+            transform: scale(0.98);
+        }
+
+        .btn-option.correct {
+            background: rgba(76, 209, 55, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 15px rgba(76, 209, 55, 0.3);
+        }
+
+        .btn-option.wrong {
+            background: rgba(232, 65, 24, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .tap-indicator {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: bold;
+            opacity: 0.6;
+            animation: blink 1.5s infinite;
+            width: 100%;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Feedback Modal */
+        #feedback-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 30;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        #feedback-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .feedback-modal {
+            background: var(--darker);
+            padding: 2.5rem 2rem;
+            border-radius: 28px;
+            border: 2px solid var(--primary);
+            text-align: center;
+            width: 85%;
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+
+        #feedback-overlay.show .feedback-modal {
+            transform: scale(1);
+        }
+        
+        .code-snippet {
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-family: monospace;
+            color: var(--primary);
+            font-size: 1.1em;
+            display: inline-block;
+            margin: 0 0.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="particles"></div>
+        <div class="progress-bar" id="progress-bar"></div>
+        <div id="screens"></div>
+        
+        <div id="feedback-overlay">
+            <div class="feedback-modal">
+                <div class="emoji-art" id="feedback-emoji" style="font-size: 4rem; animation: none;">🌟</div>
+                <h2 id="feedback-title">¡Correcto!</h2>
+                <p id="feedback-text">Explicación aquí.</p>
+                <button class="btn" onclick="closeFeedback()">Siguiente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scenes = [
+            { text: 'Hace muchos, muchos años, existían los dinosaurios. Entre ellos estaba Pig...', emoji: '🦖🌍' },
+            { text: 'Pig era un dinosaurio especial: era de color rosa y tenía la colita rizada como un cerdito.', emoji: '🐖🎀' },
+            { text: 'Nadie sabe por qué (¿un asteroide?, ¿un volcán?, ¿el diluvio?), pero los dinosaurios se extinguieron...', emoji: '☄️🌋🌊' },
+            { text: 'Todos... excepto Pig. Él logró sobrevivir refugiándose en una profunda cueva llamada Cidead.', emoji: '⛰️🦇' },
+            { text: 'Allí, unos seres misteriosos lo cuidaron durante mucho tiempo.', emoji: '👽🤝🦖' },
+            { text: 'Pasaron los años. Su mamá, la gran dinosauria Yahoo, falleció. Pig la echaba muchísimo de menos.', emoji: '🪦💧' },
+            { text: 'Aparecieron nuevos seres en Cidead, pero Pig se sentía muy solo. ¡No podía comunicarse con ellos!', emoji: '🗣️❓' },
+            { text: 'Pig hablaba un lenguaje milenario que ya nadie entendía: ¡El Apache Pig Latin! 🐘', emoji: '📜🐘' },
+            { text: 'Un lenguaje obsoleto, pero que curiosamente se sigue impartiendo en Cidead en un curso de IA y Big Data. 🤓', emoji: '🎓💻' },
+            { text: '¡Ayuda a Pig a comunicarse con los nuevos seres traduciendo sus peticiones a comandos de Pig Latin!', emoji: '🎮✨' }
+        ];
+
+        const levels = [
+            {
+                question: 'Los seres te piden que <span style="color:var(--primary)">Cargues</span> unos datos desde un archivo HDFS.',
+                options: ['LOAD', 'STORE', 'DUMP'],
+                correct: 0,
+                explanation: '¡Exacto! <span class="code-snippet">LOAD</span> se usa para cargar datos en Pig Latin. Es el primer paso de cualquier script.'
+            },
+            {
+                question: 'Los seres necesitan ver la <span style="color:var(--primary)">Estructura y Esquema</span> de los datos cargados.',
+                options: ['EXPLAIN', 'DESCRIBE', 'ILLUSTRATE'],
+                correct: 1,
+                explanation: '¡Bien! <span class="code-snippet">DESCRIBE</span> muestra el esquema de una relación, muy útil para depurar.'
+            },
+            {
+                question: 'Los seres quieren mostrar los <span style="color:var(--primary)">Resultados por pantalla</span> inmediatamente.',
+                options: ['DUMP', 'STORE', 'REGISTER'],
+                correct: 0,
+                explanation: '¡Eso es! <span class="code-snippet">DUMP</span> imprime los resultados en la consola (ideal para pruebas rápidas).'
+            },
+            {
+                question: 'Los seres quieren <span style="color:var(--primary)">Iterar y Transformar</span> cada registro de los datos.',
+                options: ['FILTER', 'GROUP', 'FOREACH...GENERATE'],
+                correct: 2,
+                explanation: '¡Súper! <span class="code-snippet">FOREACH...GENERATE</span> aplica transformaciones a cada fila de una relación.'
+            },
+            {
+                question: 'Los seres no entienden qué hace tu código y te piden un <span style="color:var(--primary)">Ejemplo paso a paso</span> de la ejecución.',
+                options: ['ILLUSTRATE', 'EXPLAIN', 'DESCRIBE'],
+                correct: 0,
+                explanation: '¡Magia pura! <span class="code-snippet">ILLUSTRATE</span> muestra una ejecución paso a paso con un subconjunto de datos de muestra.'
+            },
+            {
+                question: 'Los seres tienen una bolsa (bag) de datos anidados y te piden <span style="color:var(--primary)">Aplanarla</span>.',
+                options: ['SPLIT', 'FLATTEN', 'FILTER'],
+                correct: 1,
+                explanation: '¡Muy bien! <span class="code-snippet">FLATTEN</span> desenrolla colecciones anidadas (como tuplas o bags) en registros planos.'
+            },
+            {
+                question: 'Los seres necesitan usar un script externo y te piden <span style="color:var(--primary)">Registrar</span> un archivo JAR de Java.',
+                options: ['IMPORT', 'DEFINE', 'REGISTER'],
+                correct: 2,
+                explanation: '¡Excelente! <span class="code-snippet">REGISTER</span> permite importar archivos JAR para usar UDFs (User Defined Functions).'
+            },
+            {
+                question: 'Por último, los seres quieren ejecutar comandos básicos del <span style="color:var(--primary)">Shell de Linux</span> sin salir de Pig.',
+                options: ['fs', 'sh', 'grunt'],
+                correct: 1,
+                explanation: '¡Correcto! <span class="code-snippet">sh</span> permite invocar comandos del shell. ¡Pig Latin domina!'
+            }
+        ];
+
+        let currentScene = 0;
+        let currentLevel = 0;
+        const screensContainer = document.getElementById('screens');
+        const progressBar = document.getElementById('progress-bar');
+
+        let audioCtx;
+        let musicInterval;
+        function startMusic() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const melody = [330,330,0,330,0,261,330,0,392,0,0,0,196,0,0,0,261,0,0,196,0,0,164,0,220,0,246,0,233,220,0,196,330,392,440,0,349,392,0,330,0,261,293,246,0,0];
+            const bass = [165,165,0,165,0,130,165,0,196,0,0,0,98,0,0,0,130,0,0,98,0,0,82,0,110,0,123,0,116,110,0,98,165,196,220,0,174,196,0,165,0,130,146,123,0,0];
+            let step = 0;
+            const speed = 0.15;
+            musicInterval = setInterval(() => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                let now = audioCtx.currentTime;
+                let mFreq = melody[step % melody.length];
+                if (mFreq > 0) {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.value = mFreq;
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    gain.gain.setValueAtTime(0, now);
+                    gain.gain.linearRampToValueAtTime(0.06, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + speed - 0.02);
+                    osc.start(now);
+                    osc.stop(now + speed);
+                }
+                let bFreq = bass[step % bass.length];
+                if (bFreq > 0) {
+                    let oscB = audioCtx.createOscillator();
+                    let gainB = audioCtx.createGain();
+                    oscB.type = 'triangle';
+                    oscB.frequency.value = bFreq;
+                    oscB.connect(gainB);
+                    gainB.connect(audioCtx.destination);
+                    gainB.gain.setValueAtTime(0, now);
+                    gainB.gain.linearRampToValueAtTime(0.15, now + 0.02);
+                    gainB.gain.exponentialRampToValueAtTime(0.001, now + speed - 0.02);
+                    oscB.start(now);
+                    oscB.stop(now + speed);
+                }
+                step++;
+            }, speed * 1000);
+        }
+        
+        function initGame() {
+            createParticles();
+            
+            // 1. Title Screen
+            const titleScreen = document.createElement('div');
+            titleScreen.className = 'screen active';
+            titleScreen.innerHTML = `
+                <div class="emoji-art" style="font-size: 6rem; margin-bottom: 2rem;">🦖💖🐷</div>
+                <h1>Pig Latin</h1>
+                <div class="subtitle">The Last Dino</div>
+                <button class="btn" onclick="nextScene()">Jugar Historia</button>
+                <button class="btn btn-outline" onclick="skipToGame()">Saltar al Juego</button>
+            `;
+            screensContainer.appendChild(titleScreen);
+            
+            // 2. Story Screens
+            scenes.forEach((scene, i) => {
+                const screen = document.createElement('div');
+                screen.className = 'screen';
+                screen.innerHTML = `
+                    <div class="glass-panel" onclick="nextScene()">
+                        <div class="emoji-art">${scene.emoji}</div>
+                        <p>${scene.text}</p>
+                        <div class="tap-indicator">Toca para continuar</div>
+                    </div>
+                `;
+                screensContainer.appendChild(screen);
+            });
+            
+            // 3. Game Screen
+            const gameScreen = document.createElement('div');
+            gameScreen.className = 'screen';
+            gameScreen.id = 'screen-game';
+            screensContainer.appendChild(gameScreen);
+            
+            // 4. End Screen
+            const endScreen = document.createElement('div');
+            endScreen.className = 'screen';
+            endScreen.id = 'screen-end';
+            endScreen.innerHTML = `
+                <div class="glass-panel">
+                    <div class="emoji-art" style="animation: none;">🎉🎓🦖</div>
+                    <h2 style="color: var(--success)">¡Misión Cumplida!</h2>
+                    <p>Pig ya no está solo. Los seres de Cidead no entienden del todo esta tecnología anticuada, pero respetan a Pig como el experto en Big Data Clásico que es.</p>
+                    <p style="color: var(--primary); font-weight: bold;">¡El legado de Apache Pig vive en ti!</p>
+                    <button class="btn" style="margin-top: 1.5rem;" onclick="location.reload()">Jugar de nuevo</button>
+                </div>
+            `;
+            screensContainer.appendChild(endScreen);
+        }
+
+        window.nextScene = () => {
+            startMusic();
+            const screens = document.querySelectorAll('.screen');
+            screens[currentScene].classList.remove('active');
+            currentScene++;
+            
+            if (currentScene > scenes.length) { // title + stories
+                startGame();
+            } else {
+                screens[currentScene].classList.add('active');
+                updateProgress(currentScene, scenes.length + 1);
+            }
+            vibrate(30);
+        };
+
+        window.skipToGame = () => {
+            startMusic();
+            const screens = document.querySelectorAll('.screen');
+            screens[currentScene].classList.remove('active');
+            currentScene = scenes.length + 1;
+            startGame();
+            vibrate(30);
+        };
+
+        function startGame() {
+            document.getElementById('screen-game').classList.add('active');
+            currentLevel = 0;
+            renderLevel();
+        }
+
+        function renderLevel() {
+            if (currentLevel >= levels.length) {
+                document.getElementById('screen-game').classList.remove('active');
+                document.getElementById('screen-end').classList.add('active');
+                updateProgress(1, 1);
+                partyTime();
+                return;
+            }
+            
+            const level = levels[currentLevel];
+            const gameScreen = document.getElementById('screen-game');
+            updateProgress(currentLevel, levels.length);
+            
+            let optionsHtml = level.options.map((opt, i) => 
+                `<button class="btn-option" onclick="checkAnswer(${i}, ${level.correct})">${opt}</button>`
+            ).join('');
+            
+            gameScreen.innerHTML = `
+                <div class="glass-panel" style="padding-bottom: 1.5rem;">
+                    <div class="emoji-art" style="font-size: 3.5rem; margin-bottom: 0.5rem;">👽💬🦖</div>
+                    <h3 style="color: var(--secondary); font-size: 1rem; text-transform: uppercase; letter-spacing: 2px;">Reto ${currentLevel + 1}/${levels.length}</h3>
+                    <p style="font-weight: 700; font-size: 1.2rem;">${level.question}</p>
+                    <div style="margin-top: 1.5rem;">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.checkAnswer = (selected, correct) => {
+            const options = document.querySelectorAll('.btn-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            const level = levels[currentLevel];
+            const isCorrect = selected === correct;
+            
+            if (isCorrect) {
+                options[selected].classList.add('correct');
+                vibrate([50, 50]);
+                setTimeout(() => showFeedback('¡Correcto!', level.explanation, true), 400);
+            } else {
+                options[selected].classList.add('wrong');
+                options[correct].classList.add('correct');
+                vibrate([200]);
+                setTimeout(() => showFeedback('¡Oink! Incorrecto', level.explanation, false), 600);
+            }
+        };
+
+        function showFeedback(title, text, isCorrect) {
+            const overlay = document.getElementById('feedback-overlay');
+            const titleEl = document.getElementById('feedback-title');
+            
+            titleEl.innerText = title;
+            titleEl.style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+            document.getElementById('feedback-text').innerHTML = text;
+            document.getElementById('feedback-emoji').innerText = isCorrect ? '🌟🐷' : '🐽💦';
+            
+            overlay.classList.add('show');
+        }
+
+        window.closeFeedback = () => {
+            document.getElementById('feedback-overlay').classList.remove('show');
+            currentLevel++;
+            setTimeout(renderLevel, 300);
+            vibrate(30);
+        };
+
+        function updateProgress(current, total) {
+            progressBar.style.width = `${(current / total) * 100}%`;
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#ff7ebb', '#00f2fe', '#ffffff'];
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                p.style.animationDelay = (Math.random() * 2) + 's';
+                container.appendChild(p);
+            }
+        }
+        
+        function partyTime() {
+            const container = document.getElementById('particles');
+            container.innerHTML = '';
+            const emojis = ['🎉', '✨', '🎈', '🐷', '🦖', '🎓'];
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(p);
+            }
+            vibrate([100, 50, 100, 50, 200]);
+        }
+
+        function vibrate(pattern) {
+            if (navigator.vibrate) navigator.vibrate(pattern);
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
